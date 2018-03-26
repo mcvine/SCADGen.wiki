@@ -3,13 +3,17 @@ The following code
 import numpy as np
 from instrument.geometry.pml import weave
 from instrument.geometry import shapes, operations
+# create a pyramid
 pyramid = shapes.pyramid(thickness="20.*mm", width="20.*mm", height="110.*mm")
+# make it along the beam
 pyramid_along_beam = operations.rotate(pyramid, transversal="1", angle="90.*deg")
+# make copies that are rotated to different directions 
 angles = np.arange(-160, 0., 15.)
 pyramids = [operations.rotate(pyramid_along_beam, vertical="1", angle='%s*deg' % a)
             for a in angles]
+# these pyramids form the channels 
 channels = operations.unite(*pyramids)
-
+# create half of a hollow cylinder
 hollow_cylinder = operations.subtract(
     shapes.cylinder(radius="55.*mm", height="50.*mm"),
     shapes.cylinder(radius="25.*mm", height="60.*mm"),
@@ -21,8 +25,10 @@ half_cylinder = operations.subtract(
         transversal="-55.*mm",
         )
     )
-all = operations.subtract(half_cylinder, channels)
-weave( all, open('collimator.xml', 'wt'), print_docs = False )
+# take out channels to form collimator
+collimator = operations.subtract(half_cylinder, channels)
+# write to a xml file
+weave( collimator, open('collimator.xml', 'wt'), print_docs = False )
 ```
 generates a collimator.xml file that can be converted to openscad model using SCADgen:
 
