@@ -39,6 +39,9 @@ class Renderer(base):
    def end(self): return
 # write to a xml file
 weave( collimator, open('collimator.xml', 'wt'), print_docs = False, renderer=Renderer(), author='')
+
+# the following write a full xml with <geometry> tag
+# weave( collimator, open('collimator-full.xml', 'wt'), print_docs = False)
 ```
 generates a collimator.xml file that can be converted to openscad model using SCADgen:
 
