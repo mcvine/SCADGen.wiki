@@ -27,8 +27,18 @@ half_cylinder = operations.subtract(
     )
 # take out channels to form collimator
 collimator = operations.subtract(half_cylinder, channels)
+
+# need a special xml renderer to just write out the shape, not the extra tags
+from instrument.geometry.pml.Renderer import Renderer as base
+class Renderer(base):
+   def _renderDocument(self, body):
+       self.onGeometry(body)
+       return
+   def header(self): return []
+   footer = header
+   def end(self): return
 # write to a xml file
-weave( collimator, open('collimator.xml', 'wt'), print_docs = False )
+weave( collimator, open('collimator.xml', 'wt'), print_docs = False, renderer=Renderer(), author='')
 ```
 generates a collimator.xml file that can be converted to openscad model using SCADgen:
 
